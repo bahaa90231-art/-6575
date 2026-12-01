@@ -1488,6 +1488,7 @@
                         <a class="btn-primary" onclick="openReader('${n.id}')">
                             <i class="fas fa-book-open"></i> ${isBought || n.priceMode === 'free' ? 'قراءة الرواية كاملة' : (n.priceMode === 'full' ? 'شراء وتفعيل الرواية' : 'قراءة أول فصلين')}
                         </a>
+                        ${n.priceMode === 'free' && n.fileParts ? `<a class="btn-secondary" style="margin-top:12px;cursor:pointer;" onclick="downloadNovelFile('${n.id}')"><i class="fas fa-download"></i> تحميل ملف الرواية (PDF)</a>` : ''}
                     </div>
                 </div>
             `;
@@ -1528,6 +1529,9 @@
 
             if (n.priceMode === 'free') {
                 // رواية مجانية بالكامل: النص الكامل بدون جدار دفع
+                if (n.fileParts) {
+                    html += `<button class="btn-pay" style="margin-bottom:25px;" onclick="downloadNovelFile('${n.id}')"><i class="fas fa-download"></i> تحميل ملف الرواية (PDF)</button>`;
+                }
                 html += `<div class="reader-content" id="actualText">${rFreeText || rPaidText || 'لا يوجد نص.'}</div>`;
                 if (n.fileParts) {
                     html += `<button class="btn-pay" style="margin-top:25px;" onclick="downloadNovelFile('${n.id}')"><i class="fas fa-download"></i> تحميل ملف الرواية (PDF)</button>`;
