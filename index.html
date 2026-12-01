@@ -1529,6 +1529,9 @@
             if (n.priceMode === 'free') {
                 // رواية مجانية بالكامل: النص الكامل بدون جدار دفع
                 html += `<div class="reader-content" id="actualText">${rFreeText || rPaidText || 'لا يوجد نص.'}</div>`;
+                if (n.fileParts) {
+                    html += `<button class="btn-pay" style="margin-top:25px;" onclick="downloadNovelFile('${n.id}')"><i class="fas fa-download"></i> تحميل ملف الرواية (PDF)</button>`;
+                }
             } else if (n.priceMode === 'full' && !isBought) {
                 // رواية مدفوعة بالكامل: جدار الدفع فقط بدون قسم مجاني
                 html += `
@@ -1596,6 +1599,31 @@
         window.openPayModal = function() {
             openModal('payModal');
         }
+
+        // تنزيل ملف الرواية الأصلي (الروايات المجانية بالكامل فقط)
+        window.downloadNovelFile = async function(id) {
+            const n = novels.find(x => x.id === id);
+            if (!n || !n.fileParts) return;
+            try {
+                showToast('جارٍ تحضير الملف...');
+                const fSnap = await getDocs(query(collection(db, "novelFiles"), where("novelId", "==", id)));
+                const arr = [];
+                fSnap.forEach(d => { const p = d.data(); arr[p.idx] = p.data; });
+                const b64 = arr.filter(Boolean).join('');
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const blob = new Blob([bytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = n.fileName || (n.title || 'novel') + '.pdf';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+            } catch (e) { console.error(e); showToast('تعذر تحميل الملف', 'error'); }
+        };
 
         // ==========================================
         // رفع صورة إشعار الدفع (ضغط الصورة قبل الإرسال)
